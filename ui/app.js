@@ -574,7 +574,7 @@ function wireEvents() {
     try {
       const actual = await tauriCore.invoke("set_autostart", { enabled: targetState });
       e.target.checked = !!actual;
-      showToast(actual ? "Enabled Start with Windows" : "Disabled Start with Windows", "ok");
+      showToast(actual ? "Enabled Launch at Startup" : "Disabled Launch at Startup", "ok");
     } catch (err) {
       e.target.checked = !targetState;
       showToast(`Autostart failed: ${err}`, "err");

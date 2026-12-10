@@ -1,6 +1,6 @@
 # VXE Dragonfly R1 SE Plus - udev rules for non-root HID access on Fedora / Linux
-# Install to /etc/udev/rules.d/99-vxe-r1.rules, then run:
-#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# Install to /etc/udev/rules.d/70-vxe-r1.rules (numbered < 73 so uaccess applies), then run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=usb && sudo udevadm settle
 
 # Wired (VID 3554, PID F58F)
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58f", MODE="0660", TAG+="uaccess"

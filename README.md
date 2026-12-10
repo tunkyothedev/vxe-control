@@ -43,7 +43,7 @@ vxe-control/
 ├── src-tauri/                  # Tauri v2 backend, system tray, polling loop, commands
 ├── ui/                         # Vanilla HTML/CSS/JS frontend (no bundler)
 ├── linux/
-│   └── 99-vxe-r1.rules         # udev rules for non-root HID access on Linux
+│   └── 70-vxe-r1.rules         # udev rules for non-root HID access on Linux
 └── docs/
     ├── PROJECT_SPEC.md         # Architecture & protocol notes (Vietnamese)
     └── PROGRESS.md             # Phase checklist & hardware test log (Vietnamese)
@@ -54,8 +54,8 @@ vxe-control/
 On Linux (e.g., Fedora), install the included `udev` rules so non-root users can access the mouse HID interfaces:
 
 ```bash
-sudo cp linux/99-vxe-r1.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo cp linux/70-vxe-r1.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=usb && sudo udevadm settle
 ```
 
 ## Development & CLI Usage

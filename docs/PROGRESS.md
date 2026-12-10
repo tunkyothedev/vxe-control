@@ -6,7 +6,7 @@
 
 ## Tổng quan trạng thái
 
-- **Giai đoạn hiện tại:** Hoàn tất Phase 3 & xây dựng xong App Phase 4 (chờ test thực tế qua dây Wired `3554:F58F` & chuẩn bị Phase 5)
+- **Giai đoạn hiện tại:** Hoàn tất Phase 4 trên cả Windows & Fedora Linux (chờ Phase 5: Remap/Macro, Profile & Đóng gói)
 - **Kiến trúc đã chốt:** Rust + Tauri v2 + Vanilla HTML/CSS/JS (không cần Node.js)
 - **Nền tảng mục tiêu:** Windows + Linux (Fedora)
 - **Thiết bị test:** VXE R1 SE Plus — Wired (`3554:F58F`) & Dongle 2.4GHz (`373B:1085` thực tế / dự phòng `3554:F58E`)
@@ -45,13 +45,13 @@
 - [x] System Tray: tooltip + menu hiển thị % pin & trạng thái sạc/sleep, menu Refresh/Open/Quit, đóng cửa sổ thu gọn xuống tray
 - [x] Thiết kế & code giao diện `ui/` bằng Vanilla HTML/CSS/JS (Native Light/Dark theme)
 - [x] Kết nối UI với backend: Dashboard Pin, DPI Stages + Color picker, Performance, Power (Sleep timer)
-- [ ] Test end-to-end trên cả Wired (`3554:F58F`) & Dongle 2.4GHz (`373B:1085`) *(Đã build & chạy trên 2.4GHz; Wired chờ cắm dây test)*
+- [x] Test end-to-end trên cả Wired (`3554:F58F`) & Dongle 2.4GHz (`373B:1085`) *(Đã chạy đầy đủ trên 2.4GHz và tự động chuyển Wired USB-C / Charging khi cắm dây trên Fedora 45)*
 
 ### Phase 5 — Mở rộng (v2) & Đóng gói Windows / Fedora
 - [ ] Remap nút chuột & Macro cơ bản (sau khi xác nhận cấu trúc packet keymap của SE+)
 - [ ] Quản lý Profile & Reset mặc định
 - [ ] Build bản release Windows (`.exe` / `.msi`)
-- [ ] Chuẩn bị & kiểm tra cấu hình Fedora (`linux/99-vxe-r1.rules`, hướng dẫn/script build `.rpm` hoặc binary)
+- [ ] Chuẩn bị & kiểm tra cấu hình Fedora (`linux/70-vxe-r1.rules`, hướng dẫn/script build `.rpm` hoặc binary)
 
 ---
 
@@ -103,3 +103,13 @@
 - **Bước tiếp theo:**
   - Cắm dây USB-C để probe & test end-to-end chế độ **Wired (`3554:F58F`)** (tự động chuyển mode và hiển thị trạng thái sạc).
   - Tiến tới **Phase 5**: Remap nút chuột / Macro, quản lý Profile & đóng gói bản release Windows (`.exe` / `.msi`) và Fedora Linux.
+
+### 2026-12-10 — Phiên #5: Đưa lên GitHub, dựng môi trường Fedora `toolbox` & xác thực Wired/2.4GHz trên Linux
+- **Đã làm:**
+  - Chuẩn hóa quyền file (`644`/`755`), cập nhật [.gitignore](../.gitignore), tạo [README.md](../README.md), khởi tạo Git nhánh `main` và push lên GitHub.
+  - Thiết lập môi trường build cô lập trên **Fedora 45** bằng `toolbox` (`vxe-dev`) với WebKitGTK 4.1, GTK3, `libayatana-appindicator`, `systemd-devel`, `hidapi-devel`, Rust và `tauri-cli` đặt trong `/opt/rust` của container.
+  - Sửa tên udev rule từ `99-vxe-r1.rules` thành [linux/70-vxe-r1.rules](../linux/70-vxe-r1.rules) (chạy trước `73-seat-late.rules`) để `TAG+="uaccess"` cấp ACL `/dev/hidraw*` cho user thường trên Fedora.
+  - Chạy `vxe-cli` & `cargo tauri dev` trên Fedora 45: dữ liệu 2.4GHz (`373B:1085`) hiển thị đầy đủ, System Tray hoạt động bình thường, và tự động chuyển sang `Wired USB-C` / `Charging` khi cắm dây (`3554:F58F`).
+  - Đổi nhãn `"Start with Windows"` trong [ui/index.html](../ui/index.html) và [ui/app.js](../ui/app.js) thành `"Launch at Startup"` cho phù hợp đa nền tảng.
+- **Bước tiếp theo:**
+  - Bắt đầu **Phase 5**: Remap nút chuột / Macro (probe cấu trúc EEPROM keymap của SE+), quản lý Profile & Reset mặc định, và đóng gói bản release Windows / Fedora (`.rpm` / binary).

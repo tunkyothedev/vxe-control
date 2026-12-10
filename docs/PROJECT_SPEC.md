@@ -38,7 +38,7 @@ Khi cắm dây, thiết bị hiển thị dưới dạng USB Composite Device (`
 | **App Shell & Backend** | **Rust + Tauri v2** | Cửa sổ app riêng (WebView2 trên Windows, WebKitGTK trên Fedora) + System Tray native. |
 | **Frontend UI** | **Vanilla HTML / CSS / JavaScript (ES Modules)** | Không cần Node.js / bundler, bundle cực nhẹ, khởi động tức thì, dùng `system-ui` & `color-scheme: light dark` để tiệp với theme Windows/Fedora. |
 | **Giao tiếp HID** | **`hidapi` (Rust crate)** | Dùng Win32 HID trên Windows và `hidraw` trên Fedora Linux. |
-| **Quyền USB trên Linux** | **`udev` rule (`99-vxe-r1.rules`)** | Cấp quyền đọc/ghi cho user thường trên Fedora với `VID 3554` (`F58F`, `F58E`), không cần chạy app bằng `sudo`. |
+| **Quyền USB trên Linux** | **`udev` rule (`70-vxe-r1.rules`)** | Cấp quyền đọc/ghi cho user thường trên Fedora với `VID 3554` (`F58F`, `F58E`), không cần chạy app bằng `sudo`. |
 
 ---
 
@@ -57,7 +57,7 @@ vxe-control/
 ├── src-tauri/                  # Tauri v2 backend, System Tray (% pin), Tauri commands/events
 ├── ui/                         # Vanilla HTML/CSS/JS (Dashboard, DPI, Performance, Keymap, Settings)
 └── linux/
-    └── 99-vxe-r1.rules         # udev rule cho Fedora
+    └── 70-vxe-r1.rules         # udev rule cho Fedora
 ```
 
 ---
