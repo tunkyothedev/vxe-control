@@ -1,0 +1,22 @@
+[package]
+name = "vxe-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "vxe_control_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["tray-icon"] }
+vxe-hid.workspace = true
+vxe-protocol.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"

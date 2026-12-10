@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VXE Control</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="bg-layer" class="bg-layer" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-title">VXE Control</div>
+          <div class="brand-subtitle">Dragonfly R1 SE Plus</div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+          <button class="nav-item" data-tab="dpi">DPI &amp; LED</button>
+          <button class="nav-item" data-tab="performance">Performance</button>
+          <button class="nav-item" data-tab="power">Power</button>
+          <button class="nav-item" data-tab="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="status-pill" id="sidebar-status">
+            <span class="dot" id="status-dot"></span>
+            <span id="connection-status">Checking device...</span>
+          </div>
+          <button class="btn btn-secondary btn-full" id="btn-refresh">Refresh Device</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Dashboard</h1>
+            <p class="muted" id="page-subtitle">Live battery, connection state, and device summary</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="dirty-badge hidden" id="dirty-badge">Unsaved changes</span>
+            <span class="toast hidden" id="toast"></span>
+          </div>
+        </header>
+
+        <div class="sleep-banner hidden" id="sleep-banner">
+          Mouse is currently sleeping — showing cached battery and configuration. Move or click the mouse to wake it before applying changes.
+        </div>
+
+        <!-- Dashboard Tab -->
+        <section class="panel active" id="tab-dashboard">
+          <div class="grid-2">
+            <div class="card battery-card">
+              <div class="card-header">
+                <h2>Battery</h2>
+                <span class="badge" id="battery-state-badge">—</span>
+              </div>
+              <div class="battery-readout">
+                <span class="battery-percent" id="battery-percent">--%</span>
+                <span class="muted" id="battery-voltage">— mV</span>
+              </div>
+              <div class="battery-track">
+                <div class="battery-fill" id="battery-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Connection</h2>
+                <span class="badge" id="mode-badge">Disconnected</span>
+              </div>
+              <dl class="kv-list">
+                <div><dt>Device</dt><dd id="dev-product">—</dd></div>
+                <div><dt>USB ID</dt><dd id="dev-ids">—</dd></div>
+                <div><dt>Firmware</dt><dd id="dev-fw">—</dd></div>
+                <div><dt>Status</dt><dd id="dev-status-msg">—</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Active Profile Summary</h2>
+            <div class="summary-grid">
+              <div class="stat-box">
+                <span class="stat-label">Active DPI</span>
+                <strong class="stat-value" id="sum-dpi">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Polling Rate</span>
+                <strong class="stat-value" id="sum-polling">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Debounce</span>
+                <strong class="stat-value" id="sum-debounce">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">LOD</span>
+                <strong class="stat-value" id="sum-lod">—</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Sleep Timeout</span>
+                <strong class="stat-value" id="sum-sleep">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <details class="card">
+            <summary class="details-summary">HID Endpoints Diagnostics</summary>
+            <pre id="endpoint-list" class="code-box">Loading...</pre>
+          </details>
+        </section>
+
+        <!-- DPI Tab -->
+        <section class="panel" id="tab-dpi">
+          <div class="card">
+            <div class="toolbar">
+              <label class="field-inline">
+                <span>Active Stages</span>
+                <select id="dpi-stage-count">
+                  <option value="1">1 Stage</option>
+                  <option value="2">2 Stages</option>
+                  <option value="3">3 Stages</option>
+                  <option value="4">4 Stages</option>
+                  <option value="5">5 Stages</option>
+                  <option value="6">6 Stages</option>
+                  <option value="7">7 Stages</option>
+                  <option value="8">8 Stages</option>
+                </select>
+              </label>
+
+              <div class="toolbar-actions">
+                <button class="btn btn-secondary" id="btn-discard-dpi">Discard</button>
+                <button class="btn btn-primary" id="btn-apply-dpi">Apply DPI Settings</button>
+              </div>
+            </div>
+
+            <div class="dpi-list" id="dpi-stage-list"></div>
+          </div>
+        </section>
+
+        <!-- Performance Tab -->
+        <section class="panel" id="tab-performance">
+          <div class="grid-2">
+            <div class="card">
+              <h2>Polling Rate</h2>
+              <p class="muted small">Higher polling rates reduce input latency at the cost of battery life.</p>
+              <div class="segmented" id="polling-group">
+                <button type="button" class="seg-btn" data-polling="Hz125">125 Hz</button>
+                <button type="button" class="seg-btn" data-polling="Hz250">250 Hz</button>
+                <button type="button" class="seg-btn" data-polling="Hz500">500 Hz</button>
+                <button type="button" class="seg-btn" data-polling="Hz1000">1000 Hz</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Lift-Off Distance (LOD)</h2>
+              <p class="muted small">Sensor tracking cutoff height when lifting the mouse.</p>
+              <div class="segmented" id="lod-group">
+                <button type="button" class="seg-btn" data-lod="1">1 mm</button>
+                <button type="button" class="seg-btn" data-lod="2">2 mm</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Click Debounce Time</h2>
+              <strong id="debounce-value">4 ms</strong>
+            </div>
+            <input type="range" id="debounce-slider" min="1" max="30" step="1" value="4" />
+            <div class="range-labels">
+              <span>1 ms (Fastest)</span>
+              <span>15 ms</span>
+              <span>30 ms (Anti-double-click)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Sensor Features</h2>
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <div>
+                  <strong>Motion Sync</strong>
+                  <div class="muted small">Synchronizes sensor reads with USB polling intervals</div>
+                </div>
+                <input type="checkbox" id="opt-motion-sync" />
+              </label>
+              <label class="toggle-row">
+                <div>
+                  <strong>Angle Snapping</strong>
+                  <div class="muted small">Smooths slight vertical deviations on horizontal strokes</div>
+                </div>
+                <input type="checkbox" id="opt-angle-snap" />
+              </label>
+              <label class="toggle-row">
+                <div>
+                  <strong>Ripple Control</strong>
+                  <div class="muted small">Reduces high-DPI sensor jitter</div>
+                </div>
+                <input type="checkbox" id="opt-ripple" />
+              </label>
+              <label class="toggle-row">
+                <div>
+                  <strong>High Performance Mode</strong>
+                  <div class="muted small">Keep sensor in high-speed tracking mode instead of low-power</div>
+                </div>
+                <input type="checkbox" id="opt-high-perf" />
+              </label>
+            </div>
+
+            <div class="footer-actions">
+              <button class="btn btn-secondary" id="btn-discard-perf">Discard</button>
+              <button class="btn btn-primary" id="btn-apply-perf">Apply Performance</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Power Tab -->
+        <section class="panel" id="tab-power">
+          <div class="card">
+            <div class="card-header">
+              <h2>Auto-Sleep Timeout</h2>
+              <strong id="sleep-value">5 min (300 s)</strong>
+            </div>
+            <p class="muted small">Time before the mouse enters deep sleep on 2.4GHz wireless.</p>
+
+            <div class="preset-row" id="sleep-presets">
+              <button type="button" class="chip" data-sleep="60">1 min</button>
+              <button type="button" class="chip" data-sleep="120">2 min</button>
+              <button type="button" class="chip" data-sleep="180">3 min</button>
+              <button type="button" class="chip" data-sleep="300">5 min</button>
+              <button type="button" class="chip" data-sleep="600">10 min</button>
+              <button type="button" class="chip" data-sleep="900">15 min</button>
+              <button type="button" class="chip" data-sleep="1800">30 min</button>
+            </div>
+
+            <input type="range" id="sleep-slider" min="10" max="1800" step="10" value="300" />
+            <div class="range-labels">
+              <span>10 s</span>
+              <span>15 min</span>
+              <span>30 min</span>
+            </div>
+
+            <div class="footer-actions">
+              <button class="btn btn-secondary" id="btn-discard-power">Discard</button>
+              <button class="btn btn-primary" id="btn-apply-power">Apply Power Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section class="panel" id="tab-settings">
+          <div class="card">
+            <h2>Startup</h2>
+            <label class="toggle-row">
+              <div>
+                <strong>Start with Windows</strong>
+                <div class="muted small">Launch minimized to the System Tray when you sign in</div>
+              </div>
+              <input type="checkbox" id="opt-autostart" />
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Background &amp; Transparency</h2>
+              <button type="button" class="btn" id="btn-reset-appearance">Reset Default</button>
+            </div>
+
+            <div class="segmented" id="bg-mode-group">
+              <button type="button" class="seg-btn" data-bg-mode="default">Default Theme</button>
+              <button type="button" class="seg-btn" data-bg-mode="color">Solid Color</button>
+              <button type="button" class="seg-btn" data-bg-mode="image">Custom Image</button>
+            </div>
+
+            <div class="settings-row hidden" id="bg-color-controls">
+              <label class="field-inline">
+                <span>Background Color</span>
+                <input type="color" id="bg-color-picker" value="#141821" />
+              </label>
+            </div>
+
+            <div class="settings-row hidden" id="bg-image-controls">
+              <div class="toolbar" style="margin-bottom: 0;">
+                <div class="toolbar-actions" style="margin-top: 0;">
+                  <label class="btn btn-primary" for="bg-image-file">Choose Image...</label>
+                  <input type="file" id="bg-image-file" accept="image/*" class="hidden" />
+                  <button type="button" class="btn" id="btn-clear-bg-image">Clear Image</button>
+                </div>
+                <label class="field-inline">
+                  <span>Fit</span>
+                  <select id="bg-image-fit">
+                    <option value="cover">Cover</option>
+                    <option value="contain">Contain</option>
+                  </select>
+                </label>
+              </div>
+              <div class="muted small" id="bg-image-name" style="margin-top: 8px;">No image selected</div>
+            </div>
+
+            <div class="slider-block">
+              <div class="card-header">
+                <span>Background Opacity</span>
+                <strong id="bg-opacity-value">100%</strong>
+              </div>
+              <input type="range" id="bg-opacity-slider" min="0" max="100" step="1" value="100" />
+              <div class="range-labels">
+                <span>0% (Transparent window)</span>
+                <span>50%</span>
+                <span>100% (Solid)</span>
+              </div>
+            </div>
+
+            <div class="slider-block">
+              <div class="card-header">
+                <span>Panel &amp; Card Opacity</span>
+                <strong id="panel-opacity-value">92%</strong>
+              </div>
+              <input type="range" id="panel-opacity-slider" min="25" max="100" step="1" value="92" />
+              <div class="range-labels">
+                <span>25% (Glass)</span>
+                <span>65%</span>
+                <span>100% (Opaque)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

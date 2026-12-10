@@ -1,0 +1,12 @@
+/target/
+**/target/
+src-tauri/gen/schemas/
+*.pdb
+*.log
+*.exe
+*.msi
+*.rpm
+*.deb
+*.AppImage
+.DS_Store
+Thumbs.db

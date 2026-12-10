@@ -1,0 +1,11 @@
+[package]
+name = "vxe-hid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hidapi.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+vxe-protocol.workspace = true

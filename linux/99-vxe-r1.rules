@@ -1,0 +1,15 @@
+# VXE Dragonfly R1 SE Plus - udev rules for non-root HID access on Fedora / Linux
+# Install to /etc/udev/rules.d/99-vxe-r1.rules, then run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# Wired (VID 3554, PID F58F)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58f", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58f", MODE="0660", TAG+="uaccess"
+
+# Wireless 2.4GHz Dongle (VID 3554, PID F58E)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58e", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="f58e", MODE="0660", TAG+="uaccess"
+
+# Fallback 1K dongle variant (VID 373B, PID 1085)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="373b", ATTRS{idProduct}=="1085", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="373b", ATTRS{idProduct}=="1085", MODE="0660", TAG+="uaccess"
